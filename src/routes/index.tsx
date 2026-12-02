@@ -6,6 +6,7 @@ import { catalogQuery } from "@/lib/catalog.queries";
 import { CATEGORY_LABEL, formatPrice, isBlue, productMessage, whatsappLink, type Category, type Product } from "@/lib/catalog";
 import { WhatsIcon } from "@/components/WhatsIcon";
 import { BrandHeader } from "@/components/BrandHeader";
+import { TechFooter } from "@/components/TechFooter";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -104,9 +105,7 @@ function Index() {
         )}
       </main>
 
-      <footer className="mx-auto max-w-6xl px-4 text-center text-xs text-muted-foreground">
-        © Click Cell — Assistência Técnica e Papelaria
-      </footer>
+      <TechFooter contact={general} />
 
       <a
         href={general}

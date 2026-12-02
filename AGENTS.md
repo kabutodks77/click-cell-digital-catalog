@@ -34,3 +34,4 @@ use the editor.
 - All admin writes go through server functions in src/lib/admin.functions.ts that call requireAdmin() and use supabaseAdmin; public reads use anon RLS (active products, store_settings). Why: tables have no write policies.
 - Uploaded product photos go to private bucket product-images, stored as 10-year signed URLs. Why: workspace blocks public buckets.
 - Render catalog and admin mastheads through BrandHeader with CDN asset pointers and an uncropped fixed aspect ratio. Why: keeps the full brand artwork visible across screen sizes.
+- Keep footer WebGL in a dynamically imported browser-only scene, loaded near the viewport and paused offscreen; resolve its colors from CSS tokens. Why: preserves SSR safety, catalog loading speed, and theme consistency.

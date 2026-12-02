@@ -100,6 +100,9 @@
   --whatsapp: oklch(0.723 0.192 149.579);
   --whatsapp-foreground: oklch(0.985 0 0);
   --gradient-brand: linear-gradient(90deg, var(--primary), var(--secondary));
+  --tech-metal: oklch(0.38 0.015 260);
+  --tech-grid: color-mix(in oklab, var(--primary) 12%, transparent);
+  --tech-contact-shadow: 0 6px 24px color-mix(in oklab, var(--whatsapp) 18%, transparent);
   --chart-1: oklch(0.685 0.148 237.323);
   --chart-2: oklch(0.656 0.212 354.308);
   --chart-3: oklch(0.723 0.192 149.579);
@@ -131,4 +134,25 @@
   background-image: var(--gradient-brand);
   background-clip: text;
   color: transparent;
+}
+
+.tech-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--gradient-brand);
+}
+.tech-grid {
+  background-image: linear-gradient(var(--tech-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tech-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, transparent, var(--foreground) 25%, transparent 72%);
+  transform: perspective(600px) rotateX(55deg) scale(1.6);
+  transform-origin: center 30%;
+}
+.tech-scene { height: 340px; width: 100%; }
+.tech-scene canvas { display: block; width: 100%; height: 100%; }
+.tech-contact { box-shadow: var(--tech-contact-shadow); }
+@media (max-width: 639px) {
+  .tech-scene { height: 250px; }
 }

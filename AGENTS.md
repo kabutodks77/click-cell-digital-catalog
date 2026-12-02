@@ -33,3 +33,4 @@ use the editor.
 - Admin (/admin) uses one shared password (PBKDF2 hash in public.admin_credentials, set on first access) + encrypted cookie session (SESSION_SECRET); no user accounts. Why: single shop owner, no sign-up needed.
 - All admin writes go through server functions in src/lib/admin.functions.ts that call requireAdmin() and use supabaseAdmin; public reads use anon RLS (active products, store_settings). Why: tables have no write policies.
 - Uploaded product photos go to private bucket product-images, stored as 10-year signed URLs. Why: workspace blocks public buckets.
+- Render catalog and admin mastheads through BrandHeader with CDN asset pointers and an uncropped fixed aspect ratio. Why: keeps the full brand artwork visible across screen sizes.

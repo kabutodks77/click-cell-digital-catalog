@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BrandHeader } from "@/components/BrandHeader";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -35,9 +36,16 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const status = useServerFn(getAdminStatus);
   const q = useQuery({ queryKey: ["admin-status"], queryFn: () => status() });
-  if (!q.data) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando...</div>;
-  if (!q.data.loggedIn) return <LoginForm firstTime={!q.data.hasPassword} />;
-  return <Dashboard />;
+  return (
+    <div className="min-h-screen bg-background">
+      <header><BrandHeader admin /></header>
+      {!q.data ? (
+        <div className="px-4 py-12 text-center text-muted-foreground">Carregando...</div>
+      ) : !q.data.loggedIn ? (
+        <LoginForm firstTime={!q.data.hasPassword} />
+      ) : <Dashboard />}
+    </div>
+  );
 }
 
 function LoginForm({ firstTime }: { firstTime: boolean }) {
@@ -57,12 +65,11 @@ function LoginForm({ firstTime }: { firstTime: boolean }) {
     onError: () => toast.error("A senha precisa ter pelo menos 6 caracteres"),
   });
   return (
-    <div className="grid min-h-screen place-items-center px-4">
+    <div className="flex justify-center px-4 py-10 sm:py-14">
       <form
         onSubmit={(e) => { e.preventDefault(); m.mutate(); }}
         className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6"
       >
-        <h1 className="font-display text-2xl font-black italic">CLICK <span className="text-gradient-brand">CELL</span></h1>
         <p className="text-sm text-muted-foreground">
           {firstTime ? "Primeiro acesso: crie a senha do painel." : "Digite a senha do painel."}
         </p>
@@ -107,8 +114,7 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-black">Painel <span className="text-gradient-brand">Click Cell</span></h1>
+      <div className="flex items-center justify-end gap-3">
         <Button variant="outline" size="sm" onClick={() => logoutM.mutate()}><LogOut /> Sair</Button>
       </div>
 

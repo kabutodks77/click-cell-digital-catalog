@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, Smartphone, Headphones, PenTool, ShieldCheck } from "lucide-react";
+import { Search, Smartphone, Headphones, PenTool } from "lucide-react";
 import { catalogQuery } from "@/lib/catalog.queries";
 import { CATEGORY_LABEL, formatPrice, isBlue, productMessage, whatsappLink, type Category, type Product } from "@/lib/catalog";
 import { WhatsIcon } from "@/components/WhatsIcon";
+import { BrandHeader } from "@/components/BrandHeader";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -51,21 +52,9 @@ function Index() {
   return (
     <div className="min-h-screen bg-background pb-28">
       <header className="relative overflow-hidden border-b border-border">
-        <div className="pointer-events-none absolute -left-20 -top-24 size-72 rounded-full bg-primary/25 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 -top-10 size-72 rounded-full bg-secondary/25 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-8 sm:pt-12">
-          <h1 className="font-display text-5xl font-black italic leading-none tracking-tight sm:text-7xl">
-            <span className="text-foreground">CLICK</span> <span className="text-gradient-brand">CELL</span>
-          </h1>
-          <p className="mt-2 font-display text-sm font-bold uppercase tracking-[0.2em] sm:text-base">
-            Assistência Técnica <span className="text-secondary">e Papelaria</span>
-          </p>
-          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground sm:text-base">
-            <ShieldCheck className="size-5 shrink-0 text-primary" />
-            <span>Serviços de qualidade e com garantia em apenas um <span className="font-bold text-secondary">click</span></span>
-          </p>
-
-          <label className="relative mt-6 block">
+        <BrandHeader />
+        <div className="relative mx-auto max-w-6xl px-4 py-5">
+          <label className="relative block">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
             <span className="sr-only">Buscar produto ou serviço</span>
             <input

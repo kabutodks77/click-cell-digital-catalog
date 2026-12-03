@@ -34,3 +34,11 @@ export function whatsappLink(phone: string, message: string): string {
 export function productMessage(p: Pick<Product, "name" | "price">): string {
   return `Olá Click Cell! Tenho interesse em: ${p.name} - ${formatPrice(p.price)}. Gostaria de mais informações.`;
 }
+
+/** One WhatsApp message listing every item the customer picked. */
+export function quoteMessage(items: Pick<Product, "name" | "price">[]): string {
+  const lines = items.map((p, i) => `${i + 1}. ${p.name} - ${formatPrice(p.price)}`);
+  const known = items.filter((p) => p.price != null).reduce((s, p) => s + (p.price as number), 0);
+  const total = known > 0 ? `\n\nTotal dos itens com preço: ${formatPrice(known)}` : "";
+  return `Olá Click Cell! Quero um orçamento destes itens:\n\n${lines.join("\n")}${total}\n\nPode me passar os detalhes?`;
+}

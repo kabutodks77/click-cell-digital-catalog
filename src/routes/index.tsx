@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, Smartphone, Headphones, PenTool } from "lucide-react";
+import { Search, Smartphone, Headphones, PenTool, ShieldCheck, CreditCard, Zap, MapPin, Plus, Check, Flame, Clock, Instagram, X } from "lucide-react";
 import { catalogQuery } from "@/lib/catalog.queries";
-import { CATEGORY_LABEL, formatPrice, isBlue, productMessage, whatsappLink, type Category, type Product } from "@/lib/catalog";
+import { CATEGORY_LABEL, formatPrice, isBlue, productMessage, quoteMessage, whatsappLink, type Category, type Product } from "@/lib/catalog";
 import { WhatsIcon } from "@/components/WhatsIcon";
 import { BrandHeader } from "@/components/BrandHeader";
 import { TechFooter } from "@/components/TechFooter";
@@ -40,6 +40,15 @@ function Index() {
   const { data } = useSuspenseQuery(catalogQuery);
   const [tab, setTab] = useState<Tab>("todos");
   const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const toggle = (id: string) => setPicked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const pickedItems = data.products.filter((p) => picked.includes(p.id));
+  // The first item of each category (by the owner's ordering) is shown as the most requested one.
+  const top = useMemo(() => {
+    const seen = new Set<string>(); const ids = new Set<string>();
+    for (const p of data.products) if (!seen.has(p.category)) { seen.add(p.category); ids.add(p.id); }
+    return ids;
+  }, [data.products]);
 
   const items = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -93,19 +102,55 @@ function Index() {
         </div>
       </header>
 
+      <section aria-label="Por que a Click Cell" className="border-b border-border bg-card/50">
+        <ul className="mx-auto grid max-w-6xl grid-cols-1 gap-3 px-4 py-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { I: ShieldCheck, t: "Garantia de 90 dias", d: "Em peças e mão de obra" },
+            { I: Zap, t: "Conserto no mesmo dia", d: "Maioria pronta em até 2h" },
+            { I: CreditCard, t: "Até 12x no cartão", d: "Pix com desconto" },
+            { I: MapPin, t: "Loja física", d: "Retire no balcão" },
+          ].map(({ I, t, d }) => (
+            <li key={t} className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><I className="size-5" /></span>
+              <span className="min-w-0"><b className="block font-semibold">{t}</b><span className="block text-xs text-muted-foreground">{d}</span></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <main className="mx-auto max-w-6xl px-4 py-8">
         {items.length === 0 ? (
           <p className="py-16 text-center text-muted-foreground">Nenhum item encontrado.</p>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((p, i) => (
-              <ProductCard key={p.id} p={p} phone={data.whatsapp} eager={i < 4} />
+              <ProductCard key={p.id} p={p} phone={data.whatsapp} eager={i < 4} top={top.has(p.id)} picked={picked.includes(p.id)} onToggle={() => toggle(p.id)} />
             ))}
           </div>
         )}
       </main>
 
+      <section aria-label="Visite a loja" className="mx-auto mt-4 max-w-6xl px-4">
+        <div className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-3">
+          <div className="flex gap-3"><MapPin className="size-5 shrink-0 text-primary" /><div><b className="block">Onde estamos</b><span className="text-sm text-muted-foreground">Rua Principal, 120 — Centro</span></div></div>
+          <div className="flex gap-3"><Clock className="size-5 shrink-0 text-primary" /><div><b className="block">Horário</b><span className="text-sm text-muted-foreground">Seg a Sex 8h–18h · Sáb 8h–13h</span></div></div>
+          <div className="flex gap-3"><Instagram className="size-5 shrink-0 text-secondary" /><div><b className="block">Instagram</b><span className="text-sm text-muted-foreground">@clickcell</span></div></div>
+        </div>
+      </section>
+
       <TechFooter contact={general} />
+
+      {pickedItems.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 pr-22">
+            <button onClick={() => setPicked([])} aria-label="Limpar lista" className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground"><X className="size-4" /></button>
+            <p className="min-w-0 flex-1 text-sm"><b className="whitespace-nowrap">{pickedItems.length} {pickedItems.length === 1 ? "item" : "itens"}</b></p>
+            <a href={whatsappLink(data.whatsapp, quoteMessage(pickedItems))} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground">
+              <WhatsIcon className="size-5" />Enviar orçamento
+            </a>
+          </div>
+        </div>
+      )}
 
       <a
         href={general}
@@ -120,7 +165,7 @@ function Index() {
   );
 }
 
-function ProductCard({ p, phone, eager }: { p: Product; phone: string; eager: boolean }) {
+function ProductCard({ p, phone, eager, top, picked, onToggle }: { p: Product; phone: string; eager: boolean; top: boolean; picked: boolean; onToggle: () => void }) {
   const blue = isBlue(p.category);
   const Icon = ICON[p.category];
   return (
@@ -153,6 +198,11 @@ function ProductCard({ p, phone, eager }: { p: Product; phone: string; eager: bo
         >
           {CATEGORY_LABEL[p.category]}
         </span>
+        {top && (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-bold text-foreground">
+            <Flame className="size-3.5 text-secondary" />Mais pedido
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h2 className="font-display text-lg font-bold leading-tight">{p.name}</h2>
@@ -169,6 +219,13 @@ function ProductCard({ p, phone, eager }: { p: Product; phone: string; eager: bo
           <WhatsIcon className="size-5" />
           Pedir / Orçar no WhatsApp
         </a>
+        <button
+          onClick={onToggle}
+          aria-pressed={picked}
+          className={cn("mt-2 inline-flex h-10 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors", picked ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground")}
+        >
+          {picked ? <><Check className="size-4" />Na lista de orçamento</> : <><Plus className="size-4" />Adicionar à lista</>}
+        </button>
       </div>
     </article>
   );
